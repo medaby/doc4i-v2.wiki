@@ -212,7 +212,7 @@ CREATE TABLE IF NOT EXISTS t_customers (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     name VARCHAR(100) NOT NULL, 
     customer_type VARCHAR(50), 
-    created_at TIMESTAMPTZ NOT NULL, 
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(), 
     status VARCHAR(20) CHECK (status IN ('active', 'inactive')), 
     acquisition_cost DECIMAL(10, 2), 
     lifetime_value DECIMAL(10, 2), 
