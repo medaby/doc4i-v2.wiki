@@ -184,11 +184,15 @@ CREATE TABLE IF NOT EXISTS t_contacts (
   country VARCHAR(250) NOT NULL,
   website VARCHAR(255),
   function_contact VARCHAR(50) DEFAULT 'ASSISTANT',
-
   CONSTRAINT pk_t_contacts_id PRIMARY KEY (id),
-  CONSTRAINT fk_t_contacts_t_civilities FOREIGN KEY (civility_id) REFERENCES t_civilities(id)
+  CONSTRAINT fk_t_contacts_t_civilities FOREIGN KEY (civility_id) REFERENCES t_civilities(id) ON DELETE SET NULL
 );
 
+-- index de la table t_contacts
+CREATE INDEX IF NOT EXISTS idx_t_contacts_civility_id ON t_contacts (civility_id);
+CREATE INDEX IF NOT EXISTS idx_t_contacts_email ON t_contacts (LOWER(email));
+CREATE INDEX IF NOT EXISTS idx_t_contacts_surname_givenname ON t_contacts (surname, givenname);
+CREATE INDEX IF NOT EXISTS idx_t_contacts_phone ON t_contacts (phone);
 
 -- Table t_customers (Client)
 CREATE TABLE IF NOT EXISTS t_customers (
