@@ -83,5 +83,13 @@ Longitude         | Décimal         | 9,6                | Oui         | 2.2875
 ### Entité: Mode de règlement
 Attribut          | Type            | Longueur/Précision | Obligatoire | Exemple
 ----------------- | --------------- | ------------------ | ----------- | -------
-id                | Text            | 100                | Oui         | CB30 , CBC, CH, CH2 |  
-libelle           | Text            | 100                | Oui         | CB à 30 jours,  CB au comptant, Chèque au Comptant, Chèque en 2 fois |  
+id                | Text            | 100                | Oui         | CB30 , CBC, CH, CH2 
+libelle           | Text            | 100                | Oui         | CB à 30 jours,  CB au comptant, Chèque au Comptant, Chèque en 2 fois  
+
+
+Attribut          | Type            | Longueur/Précision | Obligatoire | Exemple
+----------------- | --------------- | ------------------ | ----------- | -------
+id                | Text            | 100                | Oui         |  
+libelle           | Text            | 100                | Oui         | Chèque, Espèce, Prélèvement, Virement, Carte Bancaire
+
+
