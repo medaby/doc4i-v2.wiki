@@ -247,13 +247,16 @@ CREATE TABLE IF NOT EXISTS t_product_versions (
     attributes JSONB, 
     created_at TIMESTAMPTZ DEFAULT now(), -- '2026-03-19 14:30:00+01'.
     CONSTRAINT pk_t_product_versions_id PRIMARY KEY (id),
-    CONSTRAINT fk_t_product_versions_t_products_id FOREIGN KEY (product_id) REFERENCES t_products(id) ON DELETE CASCADE
+    CONSTRAINT fk_t_product_versions_t_products_id FOREIGN KEY (product_id) REFERENCES t_products(id) ON DELETE CASCADE,
+    CONSTRAINT uq_t_product_versions_version_number_product_id UNIQUE (product_id, version_number)
 );
 
-CREATE INDEX IF NOT EXISTS idx_t_product_versions_product_id ON t_product_versions (product_id);
+
 
 -- Index GIN possible si on filtre fréquemment sur attributes
+CREATE INDEX IF NOT EXISTS idx_t_product_versions_product_id ON t_product_versions (product_id);
 CREATE INDEX IF NOT EXISTS gin_t_product_versions_attributes ON t_product_versions USING gin (attributes);
+CREATE INDEX IF NOT EXISTS idx_t_product_versions_version_number ON t_product_versions (product_id, version_number);
 
 -- Table t_inventories (Inventaire)
 CREATE TABLE IF NOT EXISTS t_inventories (
@@ -308,6 +311,10 @@ CREATE TABLE IF NOT EXISTS t_document_lines (
     CONSTRAINT fk_t_document_lines_t_product_versions_id FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id)
 );
 
+-- Indexes pour t_document_lines
+CREATE INDEX IF NOT EXISTS idx_t_document_lines_document_id ON t_document_lines (document_id);
+CREATE INDEX IF NOT EXISTS idx_t_document_lines_product_version_id ON t_document_lines (product_version_id);
+
 -- Table t_document_histories (Historique des Documents)
 CREATE TABLE IF NOT EXISTS t_document_histories (
     id UUID DEFAULT gen_random_uuid() NOT NULL,
@@ -351,6 +358,11 @@ CREATE TABLE IF NOT EXISTS t_payments (
     CONSTRAINT fk_t_payments_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id) ON DELETE SET NULL, 
     CONSTRAINT fk_t_payments_t_payment_methods_id FOREIGN KEY (payment_method_id) REFERENCES t_payment_methods(id) ON DELETE SET NULL
 );
+
+-- Indexes pour t_payments
+CREATE INDEX IF NOT EXISTS idx_t_payments_document_id ON t_payments (document_id);
+CREATE INDEX IF NOT EXISTS idx_t_payments_status ON t_payments (status);
+CREATE INDEX IF NOT EXISTS idx_t_payments_payment_date ON t_payments (payment_date);
 
 -- Table Credit_Note (Avoir)
 CREATE TABLE IF NOT EXISTS t_credit_notes (
