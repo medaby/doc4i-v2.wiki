@@ -430,7 +430,7 @@ CREATE TABLE IF NOT EXISTS t_accounting_records (
     name VARCHAR(100) NOT NULL, 
     type VARCHAR(20) CHECK (type IN ('asset', 'liability', 'income', 'expense')), 
     description TEXT,
-    CONSTRAINT pk_t_accounting_records_id PRIMARY KEY (id), 
+    CONSTRAINT pk_t_accounting_records_id PRIMARY KEY (id)
 );
 
 
