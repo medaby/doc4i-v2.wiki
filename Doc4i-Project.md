@@ -168,7 +168,7 @@ CREATE TABLE IF NOT EXISTS t_civilities (
 
 CREATE TABLE IF NOT EXISTS t_contacts (
   id UUID DEFAULT gen_random_uuid() NOT NULL,
-  civility_id BIGINT,
+  civility_id UUID,
   givenname VARCHAR(255), -- firstName, forename
   surname VARCHAR(255),  -- lastname,  familyname, 
   phone VARCHAR(20),
@@ -189,17 +189,23 @@ CREATE TABLE IF NOT EXISTS t_contacts (
 );
 
 -- index de la table t_contacts
+-- Indexes pour t_contacts
 CREATE INDEX IF NOT EXISTS idx_t_contacts_civility_id ON t_contacts (civility_id);
 CREATE INDEX IF NOT EXISTS idx_t_contacts_email ON t_contacts (LOWER(email));
-CREATE INDEX IF NOT EXISTS idx_t_contacts_surname_givenname ON t_contacts (surname, givenname);
 CREATE INDEX IF NOT EXISTS idx_t_contacts_phone ON t_contacts (phone);
+CREATE INDEX IF NOT EXISTS idx_t_contacts_mobile ON t_contacts (mobile);
+CREATE INDEX IF NOT EXISTS idx_t_contacts_surname_givenname ON t_contacts (surname, givenname);
+CREATE INDEX IF NOT EXISTS idx_t_contacts_country_iso_code ON t_contacts (country_iso_code);
+CREATE INDEX IF NOT EXISTS idx_t_contacts_city ON t_contacts (city);
+CREATE INDEX IF NOT EXISTS idx_t_contacts_zip_code ON t_contacts (zip_code);
+CREATE INDEX IF NOT EXISTS idx_t_contacts_function_contact ON t_contacts (function_contact);
 
 -- Table t_customers (Client)
 CREATE TABLE IF NOT EXISTS t_customers (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     name VARCHAR(100) NOT NULL, 
     type VARCHAR(50), 
-    creation_date DATE NOT NULL, 
+    created_at TIMESTAMPTZ NOT NULL, 
     status VARCHAR(20) CHECK (status IN ('active', 'inactive')), 
     acquisition_cost DECIMAL(10, 2), 
     lifetime_value DECIMAL(10, 2), 
@@ -209,6 +215,10 @@ CREATE TABLE IF NOT EXISTS t_customers (
     CONSTRAINT pk_t_customers_id PRIMARY KEY (id)
 );
 
+-- Indexes pour t_customers
+CREATE INDEX IF NOT EXISTS idx_t_customers_name ON t_customers (LOWER(name));
+CREATE INDEX IF NOT EXISTS idx_t_customers_created_at ON t_customers (created_at);
+CREATE INDEX IF NOT EXISTS idx_t_customers_status ON t_customers (status);
 ```
 
 
@@ -274,7 +284,11 @@ CREATE TABLE IF NOT EXISTS t_documents (
     CONSTRAINT fk_t_documents_t_customers_id FOREIGN KEY (customer_id) REFERENCES t_customers(id)
 );
 
+-- Indexes pour t_documents
+CREATE INDEX IF NOT EXISTS idx_t_documents_customer_id ON t_documents (customer_id);
 CREATE INDEX IF NOT EXISTS idx_t_documents_created_at ON t_documents (created_at);
+CREATE INDEX IF NOT EXISTS idx_t_documents_status ON t_documents (status);
+CREATE INDEX IF NOT EXISTS idx_t_documents_document_type ON t_documents (document_type);
 
 -- Table t_document_lines (Lignes de Document)
 CREATE TABLE IF NOT EXISTS t_document_lines (
@@ -300,6 +314,7 @@ CREATE TABLE IF NOT EXISTS t_document_histories (
     CONSTRAINT fk_t_document_histories_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id)
 );
 
+CREATE INDEX IF NOT EXISTS idx_t_document_histories_document_id ON t_document_histories (document_id);
 CREATE INDEX IF NOT EXISTS idx_t_document_histories_created_at ON t_document_histories (created_at);
 
 ```
@@ -315,6 +330,9 @@ CREATE TABLE IF NOT EXISTS t_payment_methods (
     CONSTRAINT pk_t_payment_methods_id PRIMARY KEY (id)
 );
 
+-- Index pour t_payment_methods
+CREATE INDEX IF NOT EXISTS idx_t_payment_methods_method_name ON t_payment_methods (LOWER(method_name));
+
 -- Table t_payments (Paiement)
 CREATE TABLE IF NOT EXISTS t_payments (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
@@ -325,8 +343,8 @@ CREATE TABLE IF NOT EXISTS t_payments (
     status VARCHAR(20) CHECK (status IN ('paid', 'unpaid', 'overdue')), 
     payment_method_id UUID, 
     CONSTRAINT pk_t_payments_id PRIMARY KEY (id),
-    CONSTRAINT fk_t_payments_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id), 
-    CONSTRAINT fk_t_payments_t_payment_methods_id FOREIGN KEY (payment_method_id) REFERENCES t_payment_methods(id)
+    CONSTRAINT fk_t_payments_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id) ON DELETE SET NULL, 
+    CONSTRAINT fk_t_payments_t_payment_methods_id FOREIGN KEY (payment_method_id) REFERENCES t_payment_methods(id) ON DELETE SET NULL
 );
 
 -- Table Credit_Note (Avoir)
@@ -341,6 +359,9 @@ CREATE TABLE IF NOT EXISTS t_credit_notes (
     CONSTRAINT fk_t_credit_notes_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id)
 );
 
+CREATE INDEX IF NOT EXISTS idx_t_credit_notes_document_id ON t_credit_notes (document_id);
+CREATE INDEX IF NOT EXISTS idx_t_credit_notes_issue_date ON t_credit_notes (issue_date);
+
 -- Table t_product_returns (Retour de Produit)
 CREATE TABLE IF NOT EXISTS t_product_returns (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
@@ -351,9 +372,14 @@ CREATE TABLE IF NOT EXISTS t_product_returns (
     quantity INT CHECK (quantity > 0), 
     status VARCHAR(20) CHECK (status IN ('processed', 'pending')), 
     CONSTRAINT pk_t_product_returns_id PRIMARY KEY (id),
-    CONSTRAINT fk_t_product_returns_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id), 
-    CONSTRAINT fk_t_product_returns_t_product_versions_id FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id)
+    CONSTRAINT fk_t_product_returns_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id) ON DELETE SET NULL, 
+    CONSTRAINT fk_t_product_returns_t_product_versions_id FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id) ON DELETE SET NULL
 );
+
+-- Indexes pour t_product_returns
+CREATE INDEX IF NOT EXISTS idx_t_product_returns_document_id ON t_product_returns (document_id);
+CREATE INDEX IF NOT EXISTS idx_t_product_returns_product_version_id ON t_product_returns (product_version_id);
+
 
 -- Table t_loss_records (Pertes)
 CREATE TABLE IF NOT EXISTS t_loss_records (
@@ -364,8 +390,12 @@ CREATE TABLE IF NOT EXISTS t_loss_records (
     reason VARCHAR(255), 
     value_loss DECIMAL(10, 2), 
     CONSTRAINT pk_t_loss_records_id PRIMARY KEY (id),
-    CONSTRAINT fk_t_loss_records_t_product_versions_id FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id)
+    CONSTRAINT fk_t_loss_records_t_product_versions_id FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id) ON DELETE SET NULL
 );
+
+-- Indexes pour t_loss_records
+CREATE INDEX IF NOT EXISTS idx_t_loss_records_product_version_id ON t_loss_records (product_version_id);
+CREATE INDEX IF NOT EXISTS idx_t_loss_records_loss_date ON t_loss_records (loss_date);
 
 ```
 
@@ -382,7 +412,10 @@ CREATE TABLE IF NOT EXISTS t_accounting_records (
     CONSTRAINT pk_t_accounting_records_id PRIMARY KEY (id), 
 );
 
+
+-- Indexes pour t_accounting_records
 CREATE INDEX IF NOT EXISTS idx_t_accounting_records_code ON t_accounting_records (code);
+CREATE INDEX IF NOT EXISTS idx_t_accounting_records_account_type ON t_accounting_records (account_type);
 
 -- Table Journal_Entry (Écriture Comptable)
 CREATE TABLE IF NOT EXISTS t_journal_entries (
@@ -396,7 +429,9 @@ CREATE TABLE IF NOT EXISTS t_journal_entries (
     CONSTRAINT fk_t_journal_entries_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id) ON DELETE SET NULL
 );
 
+-- Indexes pour t_journal_entries
 CREATE INDEX IF NOT EXISTS idx_t_journal_entries_document_id ON t_journal_entries (document_id);
+CREATE INDEX IF NOT EXISTS idx_t_journal_entries_entry_date ON t_journal_entries (entry_date);
 
 -- Table t_journal_entry_lines (Ligne d'Écriture Comptable)
 CREATE TABLE IF NOT EXISTS t_journal_entry_lines (
