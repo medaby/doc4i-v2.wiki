@@ -74,4 +74,12 @@ Nature client     | Text            | 20                 | Non         | Personn
 type client       | Text            | 20                 | Non         | Pro, Comités d'entreprise, Particulier, Gouvernement Etat,
 Denomination      | Text            | 100                | Non         |  
 Forme Juridique   | Text            | 5                  | Non         | Societe a responsabilite limitee, Societe a responsabilite limitee a associe unique
+siret             | Text            | 14                 | Non         |  
+siren             | Text            | 9                  | Non         |  
+code APE NAF      | Text            | 5                  | Non         |  
+Territorialité    | Text            | 100                | Non         |  
+N° IntraCommunautaire | Text        | 100                | Non         |  
+Latitude          | Décimal         | 9,6                | Oui         | 48.862725
+Longitude         | Décimal         | 9,6                | Oui         | 2.287592
+
 
