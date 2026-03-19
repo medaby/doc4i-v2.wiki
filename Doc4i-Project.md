@@ -98,4 +98,254 @@ Attribut          | Type            | Longueur/Précision | Obligatoire | Exempl
 id                | Text            | 100                | Oui         |  
 libelle           | Text            | 100                | Oui         | Au comptant, Net, Net le, Fin de mois, Fin de mois le,...
 
+### Modèle Logique des Données Relationnel (MLD-R)
 
+### Modèle Physique des Données Relationnel (MPD-R)
+
+```sql
+
+CREATE TABLE t_categories (
+   category_name VARCHAR(100),
+   CONSTRAINT t_categories_pkey PRIMARY KEY (category_name)
+);
+
+CREATE TABLE t_spot(
+   spot_name  VARCHAR(200) NOT NULL,
+   spot_lat   DECIMAL(9,6) NOT NULL,
+   spot_lng   DECIMAL(9,6) NOT NULL,
+   spot_desc  VARCHAR(2000),
+   spot_img   VARCHAR(41),
+   category_name   VARCHAR(41),
+   CONSTRAINT t_spots_PK PRIMARY KEY (spot_name, spot_lat, spot_lng),
+   CONSTRAINT t_spots_categories_FK FOREIGN KEY (category_name) REFERENCES t_categories(category_name)
+);
+
+
+
+```
+
+## Implémentation de la base de données 
+
+### Script DDL de mise en place de la base de données
+
+
+```sql
+
+DROP TABLE IF EXISTS t_spots;
+DROP TABLE IF EXISTS t_categories;
+
+CREATE TABLE t_categories (
+   id_category INT GENERATED ALWAYS AS IDENTITY,
+   category_name VARCHAR(100) NOT NULL,
+   CONSTRAINT t_categories_PK PRIMARY KEY (id_category),
+   CONSTRAINT t_categories_UK UNIQUE (category_name)
+);
+
+CREATE TABLE t_spots (
+	id_spot INT GENERATED ALWAYS AS IDENTITY,
+	spot_name VARCHAR(200) NOT NULL,
+	spot_lat DECIMAL(9,6) NOT NULL,
+	spot_lng DECIMAL(9,6) NOT NULL,
+	spot_desc VARCHAR(2000),
+	spot_img VARCHAR(41),
+	spot_category_id INT,
+	CONSTRAINT t_spots_PK PRIMARY KEY (id_spot),
+	CONSTRAINT t_spots_UK UNIQUE (spot_name, spot_lat, spot_lng),
+	CONSTRAINT t_spots_categories_FK 
+		FOREIGN KEY (spot_category_id) 
+		REFERENCES t_categories(id_category) 
+);
+```
+
+
+```sql
+
+-- Table Customer (Client)
+CREATE TABLE Customer (
+    customer_id INT PRIMARY KEY, 
+    name VARCHAR(100) NOT NULL, 
+    customer_type VARCHAR(50), 
+    creation_date DATE NOT NULL, 
+    status VARCHAR(20) CHECK (status IN ('active', 'inactive')), 
+    acquisition_cost DECIMAL(10, 2), 
+    lifetime_value DECIMAL(10, 2), 
+    retention_rate DECIMAL(5, 2), 
+    satisfaction_rating DECIMAL(5, 2), 
+    acquisition_channel VARCHAR(50)
+);
+
+```
+
+
+```sql
+-- Table Product (Produit)
+CREATE TABLE Product (
+    product_id INT PRIMARY KEY, 
+    name VARCHAR(100) NOT NULL, 
+    category VARCHAR(50), 
+    status VARCHAR(20) CHECK (status IN ('active', 'out of stock', 'discontinued'))
+);
+
+-- Table Product_Version (Version de Produit)
+CREATE TABLE Product_Version (
+    product_version_id INT PRIMARY KEY, 
+    product_id INT, 
+    version_number INT, 
+    price DECIMAL(10, 2) NOT NULL, 
+    cost DECIMAL(10, 2), 
+    attributes JSON, 
+    creation_date DATE NOT NULL, 
+    FOREIGN KEY (product_id) REFERENCES Product(product_id)
+);
+
+-- Table Inventory (Inventaire)
+CREATE TABLE Inventory (
+    product_id INT PRIMARY KEY, 
+    quantity INT CHECK (quantity >= 0), 
+    restock_date DATE, 
+    stock_threshold INT CHECK (stock_threshold >= 0), 
+    turnover_rate DECIMAL(5, 2), 
+    expiration_date DATE, 
+    status VARCHAR(20) CHECK (status IN ('in stock', 'out of stock', 'restocking')), 
+    FOREIGN KEY (product_id) REFERENCES Product(product_id)
+);
+
+```
+
+
+```sql
+
+-- Table Document (Document général)
+CREATE TABLE Document (
+    document_id INT PRIMARY KEY, 
+    document_type VARCHAR(50) CHECK (document_type IN ('Quotation', 'Order', 'Invoice', 'Delivery_Note', 'Credit_Note')), 
+    customer_id INT, 
+    status VARCHAR(20) CHECK (status IN ('draft', 'approved', 'in progress', 'completed', 'cancelled')), 
+    reference_id INT, 
+    creation_date DATE NOT NULL, 
+    total_amount DECIMAL(10, 2), 
+    amount_due DECIMAL(10, 2), 
+    is_accounted BOOLEAN DEFAULT FALSE, 
+    FOREIGN KEY (reference_id) REFERENCES Document(document_id), 
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id)
+);
+
+-- Table Document_Line (Lignes de Document)
+CREATE TABLE Document_Line (
+    document_line_id INT PRIMARY KEY, 
+    document_id INT, 
+    product_version_id INT, 
+    quantity INT CHECK (quantity > 0), 
+    price DECIMAL(10, 2), 
+    status VARCHAR(20) CHECK (status IN ('active', 'returned', 'cancelled')), 
+    FOREIGN KEY (document_id) REFERENCES Document(document_id), 
+    FOREIGN KEY (product_version_id) REFERENCES Product_Version(product_version_id)
+);
+
+-- Table Document_History (Historique des Documents)
+CREATE TABLE Document_History (
+    history_id INT PRIMARY KEY, 
+    document_id INT, 
+    action VARCHAR(50), 
+    details JSON, 
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP, 
+    FOREIGN KEY (document_id) REFERENCES Document(document_id)
+);
+
+```
+
+
+```sql
+
+-- Table Payment_Method (Mode de Paiement)
+CREATE TABLE Payment_Method (
+    payment_method_id INT PRIMARY KEY, 
+    method_name VARCHAR(50) NOT NULL, 
+    description TEXT 
+);
+
+-- Table Payment (Paiement)
+CREATE TABLE Payment (
+    payment_id INT PRIMARY KEY, 
+    document_id INT, 
+    amount_paid DECIMAL(10, 2) NOT NULL, 
+    payment_date DATE, 
+    due_date DATE, 
+    payment_status VARCHAR(20) CHECK (payment_status IN ('paid', 'unpaid', 'overdue')), 
+    payment_method_id INT, 
+    FOREIGN KEY (document_id) REFERENCES Document(document_id), 
+    FOREIGN KEY (payment_method_id) REFERENCES Payment_Method(payment_method_id)
+);
+
+-- Table Credit_Note (Avoir)
+CREATE TABLE Credit_Note (
+    credit_note_id INT PRIMARY KEY, 
+    document_id INT, 
+    issue_date DATE NOT NULL, 
+    amount DECIMAL(10, 2) NOT NULL, 
+    reason VARCHAR(255), 
+    status VARCHAR(20) CHECK (status IN ('active', 'used', 'cancelled')), 
+    FOREIGN KEY (document_id) REFERENCES Document(document_id)
+);
+
+-- Table Product_Return (Retour de Produit)
+CREATE TABLE Product_Return (
+    return_id INT PRIMARY KEY, 
+    document_id INT, 
+    product_version_id INT, 
+    return_date DATE NOT NULL, 
+    reason VARCHAR(255), 
+    quantity INT CHECK (quantity > 0), 
+    status VARCHAR(20) CHECK (status IN ('processed', 'pending')), 
+    FOREIGN KEY (document_id) REFERENCES Document(document_id), 
+    FOREIGN KEY (product_version_id) REFERENCES Product_Version(product_version_id)
+);
+
+-- Table Loss_Record (Pertes)
+CREATE TABLE Loss_Record (
+    loss_id INT PRIMARY KEY, 
+    product_version_id INT, 
+    loss_date DATE NOT NULL, 
+    quantity INT CHECK (quantity > 0), 
+    reason VARCHAR(255), 
+    value_loss DECIMAL(10, 2), 
+    FOREIGN KEY (product_version_id) REFERENCES Product_Version(product_version_id)
+);
+
+```
+
+
+```sql
+
+-- Table Account (Compte Comptable)
+CREATE TABLE Account (
+    account_id INT PRIMARY KEY, 
+    account_code VARCHAR(10) NOT NULL, 
+    account_name VARCHAR(100) NOT NULL, 
+    account_type VARCHAR(20) CHECK (account_type IN ('asset', 'liability', 'income', 'expense')), 
+    description TEXT 
+);
+
+-- Table Journal_Entry (Écriture Comptable)
+CREATE TABLE Journal_Entry (
+    entry_id INT PRIMARY KEY, 
+    document_id INT, 
+    entry_date DATE NOT NULL, 
+    description TEXT, 
+    total_debit DECIMAL(10, 2) NOT NULL, 
+    total_credit DECIMAL(10, 2) NOT NULL, 
+    FOREIGN KEY (document_id) REFERENCES Document(document_id)
+);
+
+-- Table Journal_Entry_Line (Ligne d'Écriture Comptable)
+CREATE TABLE Journal_Entry_Line (
+    entry_line_id INT PRIMARY KEY, 
+    entry_id INT, 
+    account_id INT, 
+    debit DECIMAL(10, 2), 
+    credit DECIMAL(10, 2), 
+    description TEXT, 
+    FOREIGN KEY (entry_id) REFERENCES Journal_Entry(entry_id), 
+    FOREIGN KEY (account_id) REFERENCES Account(account_id)
+);
+```
