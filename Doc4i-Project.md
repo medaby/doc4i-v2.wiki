@@ -86,10 +86,16 @@ Attribut          | Type            | Longueur/Précision | Obligatoire | Exempl
 id                | Text            | 100                | Oui         | CB30 , CBC, CH, CH2 
 libelle           | Text            | 100                | Oui         | CB à 30 jours,  CB au comptant, Chèque au Comptant, Chèque en 2 fois  
 
-
+### Entité: Moyen de paiement
 Attribut          | Type            | Longueur/Précision | Obligatoire | Exemple
 ----------------- | --------------- | ------------------ | ----------- | -------
 id                | Text            | 100                | Oui         |  
 libelle           | Text            | 100                | Oui         | Chèque, Espèce, Prélèvement, Virement, Carte Bancaire
+
+### Entité: Type de paiement
+Attribut          | Type            | Longueur/Précision | Obligatoire | Exemple
+----------------- | --------------- | ------------------ | ----------- | -------
+id                | Text            | 100                | Oui         |  
+libelle           | Text            | 100                | Oui         | Au comptant, Net, Net le, Fin de mois, Fin de mois le,...
 
 
