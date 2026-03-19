@@ -230,10 +230,12 @@ CREATE TABLE IF NOT EXISTS t_product_versions (
     price DECIMAL(10, 2) NOT NULL, 
     cost DECIMAL(10, 2), 
     attributes JSONB, 
-    created_at TIMESTAMPTZ DEFAULT now(),
+    created_at TIMESTAMPTZ DEFAULT now(), -- '2026-03-19 14:30:00+01'.
     CONSTRAINT pk_t_product_versions_id PRIMARY KEY (id),
-    CONSTRAINT fk_t_product_versions_t_products_id FOREIGN KEY (product_id) REFERENCES t_products(id)
+    CONSTRAINT fk_t_product_versions_t_products_id FOREIGN KEY (product_id) REFERENCES t_products(id) ON DELETE CASCADE
 );
+
+CREATE INDEX IF NOT EXISTS idx_t_product_versions_product_id ON t_product_versions (product_id);
 
 -- Index GIN possible si on filtre fréquemment sur attributes
 CREATE INDEX IF NOT EXISTS gin_t_product_versions_attributes ON t_product_versions USING gin (attributes);
@@ -263,7 +265,7 @@ CREATE TABLE IF NOT EXISTS t_documents (
     customer_id UUID, 
     status VARCHAR(20) CHECK (status IN ('draft', 'approved', 'in progress', 'completed', 'cancelled')), 
     reference_id UUID, 
-    creation_date DATE NOT NULL, 
+    created_at TIMESTAMPTZ NOT NULL, --  '2026-03-19 14:30:00+01'.
     total_amount DECIMAL(10, 2), 
     amount_due DECIMAL(10, 2), 
     is_accounted BOOLEAN DEFAULT FALSE, 
@@ -271,6 +273,8 @@ CREATE TABLE IF NOT EXISTS t_documents (
     CONSTRAINT fk_t_documents_reference_id FOREIGN KEY (reference_id) REFERENCES t_documents(id), 
     CONSTRAINT fk_t_documents_t_customers_id FOREIGN KEY (customer_id) REFERENCES t_customers(id)
 );
+
+CREATE INDEX IF NOT EXISTS idx_t_documents_created_at ON t_documents (created_at);
 
 -- Table t_document_lines (Lignes de Document)
 CREATE TABLE IF NOT EXISTS t_document_lines (
@@ -291,7 +295,7 @@ CREATE TABLE IF NOT EXISTS t_document_histories (
     document_id UUID, 
     action VARCHAR(50), 
     details JSONB, 
-    created_at TIMESTAMPTZ DEFAULT now(), 
+    created_at TIMESTAMPTZ DEFAULT now(), -- '2026-03-19 14:30:00+01'
     CONSTRAINT pk_t_document_histories_id PRIMARY KEY (id),
     CONSTRAINT fk_t_document_histories_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id)
 );
