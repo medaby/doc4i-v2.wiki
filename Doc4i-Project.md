@@ -97,6 +97,7 @@ Attribut          | Type            | Longueur/Précision | Obligatoire | Exempl
 ----------------- | --------------- | ------------------ | ----------- | -------
 id                | Text            | 100                | Oui         |  
 libelle           | Text            | 100                | Oui         | Au comptant, Net, Net le, Fin de mois, Fin de mois le,...
+
 ### Modèle Conceptuel des Données (MCD)
 <img width="1123" alt="Capture d’écran 2024-07-26 à 16 19 39" src="https://github.com/user-attachments/assets/71dc8610-3452-45d4-9078-202c3dc972c3">
 ### Modèle Logique des Données Relationnel (MLD-R)
@@ -162,10 +163,10 @@ CREATE TABLE t_spots (
 ```sql
 
 -- Table Customer (Client)
-CREATE TABLE Customer (
-    customer_id INT PRIMARY KEY, 
+CREATE TABLE t_customers (
+    id INT PRIMARY KEY, 
     name VARCHAR(100) NOT NULL, 
-    customer_type VARCHAR(50), 
+    type VARCHAR(50), 
     creation_date DATE NOT NULL, 
     status VARCHAR(20) CHECK (status IN ('active', 'inactive')), 
     acquisition_cost DECIMAL(10, 2), 
@@ -179,28 +180,28 @@ CREATE TABLE Customer (
 
 
 ```sql
--- Table Product (Produit)
-CREATE TABLE Product (
-    product_id INT PRIMARY KEY, 
+-- Table t_products (Produit)
+CREATE TABLE t_products (
+    id INT PRIMARY KEY, 
     name VARCHAR(100) NOT NULL, 
     category VARCHAR(50), 
     status VARCHAR(20) CHECK (status IN ('active', 'out of stock', 'discontinued'))
 );
 
--- Table Product_Version (Version de Produit)
-CREATE TABLE Product_Version (
-    product_version_id INT PRIMARY KEY, 
+-- Table t_products_version (Version de Produit)
+CREATE TABLE t_product_versions (
+    id INT PRIMARY KEY, 
     product_id INT, 
     version_number INT, 
     price DECIMAL(10, 2) NOT NULL, 
     cost DECIMAL(10, 2), 
     attributes JSON, 
     creation_date DATE NOT NULL, 
-    FOREIGN KEY (product_id) REFERENCES Product(product_id)
+    FOREIGN KEY (product_id) REFERENCES t_products(id)
 );
 
--- Table Inventory (Inventaire)
-CREATE TABLE Inventory (
+-- Table t_inventories (Inventaire)
+CREATE TABLE t_inventories (
     product_id INT PRIMARY KEY, 
     quantity INT CHECK (quantity >= 0), 
     restock_date DATE, 
@@ -208,7 +209,7 @@ CREATE TABLE Inventory (
     turnover_rate DECIMAL(5, 2), 
     expiration_date DATE, 
     status VARCHAR(20) CHECK (status IN ('in stock', 'out of stock', 'restocking')), 
-    FOREIGN KEY (product_id) REFERENCES Product(product_id)
+    FOREIGN KEY (product_id) REFERENCES t_products(id)
 );
 
 ```
@@ -217,9 +218,9 @@ CREATE TABLE Inventory (
 ```sql
 
 -- Table Document (Document général)
-CREATE TABLE Document (
-    document_id INT PRIMARY KEY, 
-    document_type VARCHAR(50) CHECK (document_type IN ('Quotation', 'Order', 'Invoice', 'Delivery_Note', 'Credit_Note')), 
+CREATE TABLE t_documents (
+    id INT PRIMARY KEY, 
+    type VARCHAR(50) CHECK (document_type IN ('Quotation', 'Order', 'Invoice', 'Delivery_Note', 'Credit_Note')), 
     customer_id INT, 
     status VARCHAR(20) CHECK (status IN ('draft', 'approved', 'in progress', 'completed', 'cancelled')), 
     reference_id INT, 
@@ -227,30 +228,30 @@ CREATE TABLE Document (
     total_amount DECIMAL(10, 2), 
     amount_due DECIMAL(10, 2), 
     is_accounted BOOLEAN DEFAULT FALSE, 
-    FOREIGN KEY (reference_id) REFERENCES Document(document_id), 
-    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id)
+    FOREIGN KEY (reference_id) REFERENCES t_documents(id), 
+    FOREIGN KEY (customer_id) REFERENCES t_customers(id)
 );
 
--- Table Document_Line (Lignes de Document)
-CREATE TABLE Document_Line (
-    document_line_id INT PRIMARY KEY, 
+-- Table t_document_lines (Lignes de Document)
+CREATE TABLE t_document_lines (
+    id INT PRIMARY KEY, 
     document_id INT, 
     product_version_id INT, 
     quantity INT CHECK (quantity > 0), 
     price DECIMAL(10, 2), 
     status VARCHAR(20) CHECK (status IN ('active', 'returned', 'cancelled')), 
-    FOREIGN KEY (document_id) REFERENCES Document(document_id), 
-    FOREIGN KEY (product_version_id) REFERENCES Product_Version(product_version_id)
+    FOREIGN KEY (document_id) REFERENCES t_documents(id), 
+    FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id)
 );
 
--- Table Document_History (Historique des Documents)
-CREATE TABLE Document_History (
+-- Table t_document_histories (Historique des Documents)
+CREATE TABLE t_document_histories (
     history_id INT PRIMARY KEY, 
     document_id INT, 
     action VARCHAR(50), 
     details JSON, 
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP, 
-    FOREIGN KEY (document_id) REFERENCES Document(document_id)
+    FOREIGN KEY (document_id) REFERENCES t_documents(id)
 );
 
 ```
@@ -258,35 +259,35 @@ CREATE TABLE Document_History (
 
 ```sql
 
--- Table Payment_Method (Mode de Paiement)
+-- Table t_payment_methods (Mode de Paiement)
 CREATE TABLE Payment_Method (
-    payment_method_id INT PRIMARY KEY, 
+    id INT PRIMARY KEY, 
     method_name VARCHAR(50) NOT NULL, 
     description TEXT 
 );
 
--- Table Payment (Paiement)
-CREATE TABLE Payment (
-    payment_id INT PRIMARY KEY, 
+-- Table t_payments (Paiement)
+CREATE TABLE t_payments (
+    id INT PRIMARY KEY, 
     document_id INT, 
     amount_paid DECIMAL(10, 2) NOT NULL, 
     payment_date DATE, 
     due_date DATE, 
     payment_status VARCHAR(20) CHECK (payment_status IN ('paid', 'unpaid', 'overdue')), 
     payment_method_id INT, 
-    FOREIGN KEY (document_id) REFERENCES Document(document_id), 
-    FOREIGN KEY (payment_method_id) REFERENCES Payment_Method(payment_method_id)
+    FOREIGN KEY (document_id) REFERENCES t_documents(id), 
+    FOREIGN KEY (payment_method_id) REFERENCES t_payment_methods(id)
 );
 
 -- Table Credit_Note (Avoir)
-CREATE TABLE Credit_Note (
-    credit_note_id INT PRIMARY KEY, 
+CREATE TABLE t_credit_notes (
+    id INT PRIMARY KEY, 
     document_id INT, 
     issue_date DATE NOT NULL, 
     amount DECIMAL(10, 2) NOT NULL, 
     reason VARCHAR(255), 
     status VARCHAR(20) CHECK (status IN ('active', 'used', 'cancelled')), 
-    FOREIGN KEY (document_id) REFERENCES Document(document_id)
+    FOREIGN KEY (document_id) REFERENCES t_documents(id)
 );
 
 -- Table Product_Return (Retour de Produit)
