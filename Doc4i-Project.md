@@ -53,15 +53,14 @@ Une fois qu’un devis est accepté, il peut être facilement transformé en com
 
 #### Entité: Contacts
 
-
 Nom de l'attribut | type de données | longueur/précision | Obligatoire | Exemple
 ----------------- | --------------- | ------------------ | ----------- | -------
 id                | uuid            |                    | Oui         | qsdqsdqs-qsdqsdqs-qsdqsdqs-qsdqsd
-Nom | Text | 250 | Non | DUBOIS
-Prénom | Text | 250 | Non | jean-lui
-Fonction | Text | 250 | Non | support IT
-Service | Text | 250 | Nom | Service, Bureau
-Telephone | Text | 20 | Non |  
-Cellulaire | Text | 20 | Non |  
-Fax | Text | 20 | Non
+Nom               | Text            | 250                | Non         | DUBOIS
+Prénom            | Text            | 250                | Non         | jean-lui
+Fonction          | Text            | 250                | Non         | support IT
+Service           | Text            | 250                | Nom         | Service, Bureau
+Telephone         | Text            | 20                 | Non         |  
+Cellulaire        | Text            | 20                 | Non         |  
+Fax               | Text            | 20                 | Non         |
 
