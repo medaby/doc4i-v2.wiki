@@ -298,6 +298,10 @@ CREATE INDEX IF NOT EXISTS idx_t_documents_created_at ON t_documents (created_at
 CREATE INDEX IF NOT EXISTS idx_t_documents_status ON t_documents (status);
 CREATE INDEX IF NOT EXISTS idx_t_documents_document_type ON t_documents (type);
 
+-- Pour très grandes tables temporelles : BRIN
+CREATE INDEX IF NOT EXISTS brin_t_documents_created_at ON t_documents USING brin (created_at);
+
+
 -- Table t_document_lines (Lignes de Document)
 CREATE TABLE IF NOT EXISTS t_document_lines (
     id UUID DEFAULT gen_random_uuid() NOT NULL,
