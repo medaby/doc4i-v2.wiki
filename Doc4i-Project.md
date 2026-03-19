@@ -194,7 +194,8 @@ CREATE TABLE t_customers (
     lifetime_value DECIMAL(10, 2), 
     retention_rate DECIMAL(5, 2), 
     satisfaction_rating DECIMAL(5, 2), 
-    acquisition_channel VARCHAR(50)
+    acquisition_channel VARCHAR(50),
+    CONSTRAINT pk_customer_id PRIMARY KEY (id)
 );
 
 ```
@@ -206,7 +207,8 @@ CREATE TABLE t_products (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     name VARCHAR(100) NOT NULL, 
     category VARCHAR(50), 
-    status VARCHAR(20) CHECK (status IN ('active', 'out of stock', 'discontinued'))
+    status VARCHAR(20) CHECK (status IN ('active', 'out of stock', 'discontinued')),
+    CONSTRAINT pk_product_id PRIMARY KEY (id)
 );
 
 -- Table t_products_version (Version de Produit)
@@ -218,18 +220,20 @@ CREATE TABLE t_product_versions (
     cost DECIMAL(10, 2), 
     attributes JSON, 
     creation_date DATE NOT NULL, 
+    CONSTRAINT pk_product_version_id PRIMARY KEY (id),
     FOREIGN KEY (product_id) REFERENCES t_products(id)
 );
 
 -- Table t_inventories (Inventaire)
 CREATE TABLE t_inventories (
-    product_id UUID DEFAULT gen_random_uuid() NOT NULL,
+    product_id UUID NOT NULL,
     quantity INT CHECK (quantity >= 0), 
     restock_date DATE, 
     stock_threshold INT CHECK (stock_threshold >= 0), 
     turnover_rate DECIMAL(5, 2), 
     expiration_date DATE, 
     status VARCHAR(20) CHECK (status IN ('in stock', 'out of stock', 'restocking')), 
+    CONSTRAINT pk_inventory_id PRIMARY KEY (product_id),
     FOREIGN KEY (product_id) REFERENCES t_products(id)
 );
 
@@ -249,8 +253,9 @@ CREATE TABLE t_documents (
     total_amount DECIMAL(10, 2), 
     amount_due DECIMAL(10, 2), 
     is_accounted BOOLEAN DEFAULT FALSE, 
-    FOREIGN KEY (reference_id) REFERENCES t_documents(id), 
-    FOREIGN KEY (customer_id) REFERENCES t_customers(id)
+    CONSTRAINT pk_document_id PRIMARY KEY (id),
+    CONSTRAINT fk_document_reference_id FOREIGN KEY (reference_id) REFERENCES t_documents(id), 
+    CONSTRAINT fk_customer_id FOREIGN KEY (customer_id) REFERENCES t_customers(id)
 );
 
 -- Table t_document_lines (Lignes de Document)
@@ -261,8 +266,9 @@ CREATE TABLE t_document_lines (
     quantity INT CHECK (quantity > 0), 
     price DECIMAL(10, 2), 
     status VARCHAR(20) CHECK (status IN ('active', 'returned', 'cancelled')), 
-    FOREIGN KEY (document_id) REFERENCES t_documents(id), 
-    FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id)
+    CONSTRAINT pk_document_line_id PRIMARY KEY (id),
+    CONSTRAINT fk_document_id FOREIGN KEY (document_id) REFERENCES t_documents(id), 
+    CONSTRAINT fk_product_version_id FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id)
 );
 
 -- Table t_document_histories (Historique des Documents)
@@ -272,6 +278,7 @@ CREATE TABLE t_document_histories (
     action VARCHAR(50), 
     details JSON, 
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP, 
+    CONSTRAINT pk_document_history_id PRIMARY KEY (id),
     FOREIGN KEY (document_id) REFERENCES t_documents(id)
 );
 
