@@ -64,3 +64,14 @@ Telephone         | Text            | 20                 | Non         |  
 Cellulaire        | Text            | 20                 | Non         |  
 Fax               | Text            | 20                 | Non         |
 
+#### Entité: Customers
+
+Nom de l'attribut | type de données | longueur/précision | Obligatoire | Exemple
+----------------- | --------------- | ------------------ | ----------- | -------
+id                | Nombre          |                    | Oui         | qsdqsdqs-qsdqsdqs-qsdqsdqs-qsdqsd
+Civilité          | Text            | 50                 | Oui         | Monsieur, Madame, Docteur, Maître, SASU, SARL, SAS, EURL
+Nature client     | Text            | 20                 | Non         | Personne Physique, Moral
+type client       | Text            | 20                 | Non         | Pro, Comités d'entreprise, Particulier, Gouvernement Etat,
+Denomination      | Text            | 100                | Non         |  
+Forme Juridique   | Text            | 5                  | Non         | Societe a responsabilite limitee, Societe a responsabilite limitee a associe unique
+
