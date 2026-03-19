@@ -436,7 +436,7 @@ CREATE TABLE IF NOT EXISTS t_accounting_records (
 
 -- Indexes pour t_accounting_records
 CREATE INDEX IF NOT EXISTS idx_t_accounting_records_code ON t_accounting_records (code);
-CREATE INDEX IF NOT EXISTS idx_t_accounting_records_account_type ON t_accounting_records (account_type);
+CREATE INDEX IF NOT EXISTS idx_t_accounting_records_type ON t_accounting_records (type);
 
 -- Table Journal_Entry (Écriture Comptable)
 CREATE TABLE IF NOT EXISTS t_journal_entries (
