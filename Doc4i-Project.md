@@ -55,8 +55,8 @@ Une fois qu’un devis est accepté, il peut être facilement transformé en com
 
 
 Nom de l'attribut | type de données | longueur/précision | Obligatoire | Exemple
--- | -- | -- | -- | --
-id | uuid |   | Oui | qsdqsdqs-qsdqsdqs-qsdqsdqs-qsdqsd
+----------------- | --------------- | ------------------ | ----------- | -------
+id                | uuid            |                    | Oui         | qsdqsdqs-qsdqsdqs-qsdqsdqs-qsdqsd
 Nom | Text | 250 | Non | DUBOIS
 Prénom | Text | 250 | Non | jean-lui
 Fonction | Text | 250 | Non | support IT
