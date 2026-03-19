@@ -243,8 +243,8 @@ CREATE TABLE IF NOT EXISTS t_products (
 -- Table t_product_versions (Version de Produit)
 CREATE TABLE IF NOT EXISTS t_product_versions (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
-    product_id UUID, 
-    version_number INT, 
+    product_id UUID  NOT NULL, 
+    version_number INT NOT NULL, 
     price DECIMAL(10, 2) NOT NULL, 
     cost DECIMAL(10, 2), 
     attributes JSONB, 
