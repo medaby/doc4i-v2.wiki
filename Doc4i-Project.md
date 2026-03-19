@@ -185,7 +185,7 @@ CREATE TABLE IF NOT EXISTS t_contacts (
   website VARCHAR(255),
   function_contact VARCHAR(50) DEFAULT 'ASSISTANT',
 
-  CONSTRAINT pk_t_contacts_id PRIMARY KEY (id)
+  CONSTRAINT pk_t_contacts_id PRIMARY KEY (id),
   CONSTRAINT fk_t_contacts_t_civilities FOREIGN KEY (civility_id) REFERENCES t_civilities(id)
 );
 
