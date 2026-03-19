@@ -52,7 +52,6 @@ Une fois qu’un devis est accepté, il peut être facilement transformé en com
 ### Dictionnaire de données
 
 #### Entité: Contacts
-
 Nom de l'attribut | type de données | longueur/précision | Obligatoire | Exemple
 ----------------- | --------------- | ------------------ | ----------- | -------
 id                | uuid            |                    | Oui         | qsdqsdqs-qsdqsdqs-qsdqsdqs-qsdqsd
@@ -65,7 +64,6 @@ Cellulaire        | Text            | 20                 | Non         |  
 Fax               | Text            | 20                 | Non         |
 
 #### Entité: Customers
-
 Nom de l'attribut | type de données | longueur/précision | Obligatoire | Exemple
 ----------------- | --------------- | ------------------ | ----------- | -------
 id                | Nombre          |                    | Oui         | qsdqsdqs-qsdqsdqs-qsdqsdqs-qsdqsd
@@ -82,4 +80,8 @@ N° IntraCommunautaire | Text        | 100                | Non         |  
 Latitude          | Décimal         | 9,6                | Oui         | 48.862725
 Longitude         | Décimal         | 9,6                | Oui         | 2.287592
 
-
+### Entité: Mode de règlement
+Nom de l'attribut | type de données | longueur/précision | Obligatoire | Exemple
+----------------- | --------------- | ------------------ | ----------- | -------
+id                | Text            | 100                | Oui         | CB30 , CBC, CH, CH2 |  
+libelle            | Text           | 100                | Oui         | CB à 30 jours,  CB au comptant, Chèque au Comptant, Chèque en 2 fois |  
