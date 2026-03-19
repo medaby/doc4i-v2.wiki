@@ -239,7 +239,7 @@ CREATE TABLE IF NOT EXISTS t_inventories (
 -- Table t_documents (Document général)
 CREATE TABLE IF NOT EXISTS t_documents (
     id UUID DEFAULT gen_random_uuid() NOT NULL,
-    type VARCHAR(50) CHECK (document_type IN ('Quotation', 'Order', 'Invoice', 'Delivery_Note', 'Credit_Note')), 
+    type VARCHAR(50) CHECK (type IN ('Quotation', 'Order', 'Invoice', 'Delivery_Note', 'Credit_Note')), 
     customer_id UUID, 
     status VARCHAR(20) CHECK (status IN ('draft', 'approved', 'in progress', 'completed', 'cancelled')), 
     reference_id UUID, 
@@ -296,7 +296,7 @@ CREATE TABLE IF NOT EXISTS t_payments (
     amount_paid DECIMAL(10, 2) NOT NULL, 
     payment_date DATE, 
     due_date DATE, 
-    payment_status VARCHAR(20) CHECK (payment_status IN ('paid', 'unpaid', 'overdue')), 
+    status VARCHAR(20) CHECK (status IN ('paid', 'unpaid', 'overdue')), 
     payment_method_id UUID, 
     CONSTRAINT pk_t_payments_id PRIMARY KEY (id),
     CONSTRAINT fk_t_payments_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id), 
@@ -351,7 +351,7 @@ CREATE TABLE IF NOT EXISTS t_accounting_records (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     code VARCHAR(10) NOT NULL, 
     name VARCHAR(100) NOT NULL, 
-    type VARCHAR(20) CHECK (account_type IN ('asset', 'liability', 'income', 'expense')), 
+    type VARCHAR(20) CHECK (type IN ('asset', 'liability', 'income', 'expense')), 
     description TEXT,
     CONSTRAINT pk_t_accounting_records_id PRIMARY KEY (id), 
 );
