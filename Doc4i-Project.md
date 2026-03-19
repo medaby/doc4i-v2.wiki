@@ -157,7 +157,7 @@ CREATE TABLE t_categories (
    id DEFAULT gen_random_uuid() NOT NULL,
    name VARCHAR(100) NOT NULL,
    CONSTRAINT pk_t_categories_id PRIMARY KEY (id),
-   CONSTRAINT uq_t_categories_name UNIQUE (category_name)
+   CONSTRAINT uq_t_categories_name UNIQUE (name)
 );
 ```
 
@@ -217,7 +217,8 @@ CREATE TABLE IF NOT EXISTS t_customers (
     retention_rate DECIMAL(5, 2), 
     satisfaction_rating DECIMAL(5, 2), 
     acquisition_channel VARCHAR(50),
-    CONSTRAINT pk_t_customers_id PRIMARY KEY (id)
+    CONSTRAINT pk_t_customers_id PRIMARY KEY (id),
+    CONSTRAINT uq_t_customers_name UNIQUE (name)
 );
 
 -- Indexes pour t_customers
@@ -262,7 +263,7 @@ CREATE INDEX IF NOT EXISTS idx_t_product_versions_version_number_product_id ON t
 CREATE TABLE IF NOT EXISTS t_inventories (
     product_id UUID NOT NULL,
     quantity INT CHECK (quantity >= 0), 
-    restock_date DATE, 
+    restock_date TIMESTAMPTZ, 
     stock_threshold INT CHECK (stock_threshold >= 0), 
     turnover_rate DECIMAL(5, 2), 
     expiration_date DATE, 
@@ -372,7 +373,7 @@ CREATE INDEX IF NOT EXISTS idx_t_payments_payment_date ON t_payments (payment_da
 CREATE TABLE IF NOT EXISTS t_credit_notes (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     document_id UUID, 
-    issue_date DATE NOT NULL, 
+    issue_date TIMESTAMPTZ NOT NULL, 
     amount DECIMAL(10, 2) NOT NULL, 
     reason VARCHAR(255), 
     status VARCHAR(20) CHECK (status IN ('active', 'used', 'cancelled')),
