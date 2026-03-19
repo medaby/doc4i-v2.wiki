@@ -222,7 +222,7 @@ CREATE TABLE IF NOT EXISTS t_products (
     CONSTRAINT pk_t_products_id PRIMARY KEY (id)
 );
 
--- Table t_products_version (Version de Produit)
+-- Table t_product_versions (Version de Produit)
 CREATE TABLE IF NOT EXISTS t_product_versions (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     product_id UUID, 
@@ -388,9 +388,11 @@ CREATE TABLE IF NOT EXISTS t_journal_entries (
     description TEXT, 
     total_debit DECIMAL(10, 2) NOT NULL, 
     total_credit DECIMAL(10, 2) NOT NULL, 
-    CONSTRAINT t_journal_entries PRIMARY KEY (id), 
-    CONSTRAINT t_journal_entries_t_documents FOREIGN KEY (document_id) REFERENCES t_documents(id)
+    CONSTRAINT pk_t_journal_entries_id PRIMARY KEY (id), 
+    CONSTRAINT fk_t_journal_entries_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id) ON DELETE SET NULL
 );
+
+CREATE INDEX IF NOT EXISTS idx_t_journal_entries_document_id ON t_journal_entries (document_id);
 
 -- Table t_journal_entry_lines (Ligne d'Écriture Comptable)
 CREATE TABLE IF NOT EXISTS t_journal_entry_lines (
@@ -400,8 +402,12 @@ CREATE TABLE IF NOT EXISTS t_journal_entry_lines (
     debit DECIMAL(10, 2), 
     credit DECIMAL(10, 2), 
     description TEXT, 
-    CONSTRAINT pk_t_journal_entry_lines_id PRIMARY KEY (id)
-    CONSTRAINT fk_t_journal_entry_lines_t_journal_entries_id FOREIGN KEY (entry_id) REFERENCES t_journal_entries(id), 
-    CONSTRAINT fk_t_journal_entry_lines_t_accounting_records_id FOREIGN KEY (accounting_record_id) REFERENCES t_accounting_records(id)
+    CONSTRAINT pk_t_journal_entry_lines_id PRIMARY KEY (id),
+    CONSTRAINT fk_t_journal_entry_lines_t_journal_entries_id FOREIGN KEY (entry_id) REFERENCES t_journal_entries(id)ON DELETE CASCADE, 
+    CONSTRAINT fk_t_journal_entry_lines_t_accounting_records_id FOREIGN KEY (accounting_record_id) REFERENCES t_accounting_records(id) ON DELETE SET NULL
 );
+
+CREATE INDEX IF NOT EXISTS idx_t_journal_entry_lines_entry_id ON t_journal_entry_lines (entry_id);
+CREATE INDEX IF NOT EXISTS idx_t_journal_entry_lines_accounting_record_id ON t_journal_entry_lines (accounting_record_id);
+
 ```
