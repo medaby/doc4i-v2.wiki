@@ -111,6 +111,11 @@ libelle           | Text            | 100                | Oui         | Au comp
 ```sql
 -- Extension pour gen_random_uuid()
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- FK avec option ON DELETE. en fonction du comportement métier :
+-- ON DELETE CASCADE : si la suppression d’un parent doit supprimer ses enfants (ex: produit → versions).
+-- ON DELETE SET NULL : si on veut garder l’historique mais décorréler l’enfant (ex: customer supprimé → document.customer_id = NULL).
+-- NO ACTION / RESTRICT : si suppression doit être interdite s’il y a des enfants. Exemples dans votre script
 ```
 
 ```sql
@@ -288,7 +293,7 @@ CREATE TABLE IF NOT EXISTS t_documents (
 CREATE INDEX IF NOT EXISTS idx_t_documents_customer_id ON t_documents (customer_id);
 CREATE INDEX IF NOT EXISTS idx_t_documents_created_at ON t_documents (created_at);
 CREATE INDEX IF NOT EXISTS idx_t_documents_status ON t_documents (status);
-CREATE INDEX IF NOT EXISTS idx_t_documents_document_type ON t_documents (document_type);
+CREATE INDEX IF NOT EXISTS idx_t_documents_document_type ON t_documents (type);
 
 -- Table t_document_lines (Lignes de Document)
 CREATE TABLE IF NOT EXISTS t_document_lines (
