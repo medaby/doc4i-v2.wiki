@@ -184,7 +184,7 @@ CREATE TABLE IF NOT EXISTS t_contacts (
 
 
 -- Table t_customers (Client)
-CREATE TABLE t_customers (
+CREATE TABLE IF NOT EXISTS t_customers (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     name VARCHAR(100) NOT NULL, 
     type VARCHAR(50), 
@@ -203,7 +203,7 @@ CREATE TABLE t_customers (
 
 ```sql
 -- Table t_products (Produit)
-CREATE TABLE t_products (
+CREATE TABLE IF NOT EXISTS t_products (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     name VARCHAR(100) NOT NULL, 
     category VARCHAR(50), 
@@ -212,7 +212,7 @@ CREATE TABLE t_products (
 );
 
 -- Table t_products_version (Version de Produit)
-CREATE TABLE t_product_versions (
+CREATE TABLE IF NOT EXISTS t_product_versions (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     product_id UUID, 
     version_number INT, 
@@ -225,7 +225,7 @@ CREATE TABLE t_product_versions (
 );
 
 -- Table t_inventories (Inventaire)
-CREATE TABLE t_inventories (
+CREATE TABLE IF NOT EXISTS t_inventories (
     product_id UUID NOT NULL,
     quantity INT CHECK (quantity >= 0), 
     restock_date DATE, 
@@ -243,7 +243,7 @@ CREATE TABLE t_inventories (
 ```sql
 
 -- Table t_documents (Document général)
-CREATE TABLE t_documents (
+CREATE TABLE IF NOT EXISTS t_documents (
     id UUID DEFAULT gen_random_uuid() NOT NULL,
     type VARCHAR(50) CHECK (document_type IN ('Quotation', 'Order', 'Invoice', 'Delivery_Note', 'Credit_Note')), 
     customer_id UUID, 
@@ -259,7 +259,7 @@ CREATE TABLE t_documents (
 );
 
 -- Table t_document_lines (Lignes de Document)
-CREATE TABLE t_document_lines (
+CREATE TABLE IF NOT EXISTS t_document_lines (
     id UUID DEFAULT gen_random_uuid() NOT NULL,
     document_id UUID, 
     product_version_id UUID, 
@@ -272,7 +272,7 @@ CREATE TABLE t_document_lines (
 );
 
 -- Table t_document_histories (Historique des Documents)
-CREATE TABLE t_document_histories (
+CREATE TABLE IF NOT EXISTS t_document_histories (
     id UUID DEFAULT gen_random_uuid() NOT NULL,
     document_id UUID, 
     action VARCHAR(50), 
@@ -288,7 +288,7 @@ CREATE TABLE t_document_histories (
 ```sql
 
 -- Table t_payment_methods (Mode de Paiement)
-CREATE TABLE t_payment_methods (
+CREATE TABLE IF NOT EXISTS t_payment_methods (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     method_name VARCHAR(50) NOT NULL, 
     description TEXT,
@@ -296,7 +296,7 @@ CREATE TABLE t_payment_methods (
 );
 
 -- Table t_payments (Paiement)
-CREATE TABLE t_payments (
+CREATE TABLE IF NOT EXISTS t_payments (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     document_id UUID, 
     amount_paid DECIMAL(10, 2) NOT NULL, 
@@ -310,7 +310,7 @@ CREATE TABLE t_payments (
 );
 
 -- Table Credit_Note (Avoir)
-CREATE TABLE t_credit_notes (
+CREATE TABLE IF NOT EXISTS t_credit_notes (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     document_id UUID, 
     issue_date DATE NOT NULL, 
@@ -322,7 +322,7 @@ CREATE TABLE t_credit_notes (
 );
 
 -- Table t_product_returns (Retour de Produit)
-CREATE TABLE t_product_returns (
+CREATE TABLE IF NOT EXISTS t_product_returns (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     document_id UUID, 
     product_version_id UUID, 
@@ -336,7 +336,7 @@ CREATE TABLE t_product_returns (
 );
 
 -- Table t_loss_records (Pertes)
-CREATE TABLE t_loss_records (
+CREATE TABLE IF NOT EXISTS t_loss_records (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     product_version_id UUID, 
     loss_date DATE NOT NULL, 
@@ -353,7 +353,7 @@ CREATE TABLE t_loss_records (
 ```sql
 
 -- Table t_accounting_records (Compte Comptable)
-CREATE TABLE t_accounting_records (
+CREATE TABLE IF NOT EXISTS t_accounting_records (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     code VARCHAR(10) NOT NULL, 
     name VARCHAR(100) NOT NULL, 
@@ -363,7 +363,7 @@ CREATE TABLE t_accounting_records (
 );
 
 -- Table Journal_Entry (Écriture Comptable)
-CREATE TABLE t_journal_entries (
+CREATE TABLE IF NOT EXISTS t_journal_entries (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     document_id UUID, 
     entry_date DATE NOT NULL, 
@@ -375,7 +375,7 @@ CREATE TABLE t_journal_entries (
 );
 
 -- Table t_journal_entry_lines (Ligne d'Écriture Comptable)
-CREATE TABLE t_journal_entry_lines (
+CREATE TABLE IF NOT EXISTS t_journal_entry_lines (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     entry_id UUID, 
     accounting_record_id UUID, 
