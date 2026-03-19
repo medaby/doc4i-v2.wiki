@@ -463,7 +463,7 @@ CREATE TABLE IF NOT EXISTS t_journal_entry_lines (
     credit DECIMAL(10, 2), 
     description TEXT, 
     CONSTRAINT pk_t_journal_entry_lines_id PRIMARY KEY (id),
-    CONSTRAINT fk_t_journal_entry_lines_t_journal_entries_id FOREIGN KEY (entry_id) REFERENCES t_journal_entries(id)ON DELETE CASCADE, 
+    CONSTRAINT fk_t_journal_entry_lines_t_journal_entries_id FOREIGN KEY (entry_id) REFERENCES t_journal_entries(id) ON DELETE CASCADE, 
     CONSTRAINT fk_t_journal_entry_lines_t_accounting_records_id FOREIGN KEY (accounting_record_id) REFERENCES t_accounting_records(id) ON DELETE SET NULL
 );
 
