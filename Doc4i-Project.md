@@ -104,56 +104,50 @@ libelle           | Text            | 100                | Oui         | Au comp
 
 ### Modèle Physique des Données Relationnel (MPD-R)
 
-```sql
-
-CREATE TABLE t_categories (
-   category_name VARCHAR(100),
-   CONSTRAINT t_categories_pkey PRIMARY KEY (category_name)
-);
-
-CREATE TABLE t_spot(
-   spot_name  VARCHAR(200) NOT NULL,
-   spot_lat   DECIMAL(9,6) NOT NULL,
-   spot_lng   DECIMAL(9,6) NOT NULL,
-   spot_desc  VARCHAR(2000),
-   spot_img   VARCHAR(41),
-   category_name   VARCHAR(41),
-   CONSTRAINT t_spots_PK PRIMARY KEY (spot_name, spot_lat, spot_lng),
-   CONSTRAINT t_spots_categories_FK FOREIGN KEY (category_name) REFERENCES t_categories(category_name)
-);
-
-
-
-```
-
-## Implémentation de la base de données 
+## Implémentation de la base de données (Script SQL)
 
 ### Script DDL de mise en place de la base de données
 
 
 ```sql
-
-DROP TABLE IF EXISTS t_spots;
+DROP TABLE IF EXISTS t_contacts;
+DROP TABLE IF EXISTS t_customers;
+DROP TABLE IF EXISTS t_products;
+DROP TABLE IF EXISTS t_product_versions;
+DROP TABLE IF EXISTS t_inventories;
+DROP TABLE IF EXISTS t_documents;
+DROP TABLE IF EXISTS t_document_lines;
+DROP TABLE IF EXISTS t_document_histories;
+DROP TABLE IF EXISTS t_payment_methods;
+DROP TABLE IF EXISTS t_payments;
+DROP TABLE IF EXISTS t_credit_notes;
+DROP TABLE IF EXISTS t_product_returns;
+DROP TABLE IF EXISTS t_loss_records;
+DROP TABLE IF EXISTS t_accounting_records;
+DROP TABLE IF EXISTS t_journal_entries
+DROP TABLE IF EXISTS t_journal_entry_lines;
+DROP TABLE IF EXISTS t_geolocalisations;
 DROP TABLE IF EXISTS t_categories;
+```
 
-CREATE TABLE t_categories (
-   id_category INT GENERATED ALWAYS AS IDENTITY,
-   category_name VARCHAR(100) NOT NULL,
-   CONSTRAINT t_categories_PK PRIMARY KEY (id_category),
-   CONSTRAINT t_categories_UK UNIQUE (category_name)
+```sql
+CREATE TABLE t_geolocalisations (
+	id UUID DEFAULT gen_random_uuid() NOT NULL,
+	name VARCHAR(200) NOT NULL,
+	latitude DECIMAL(9,6) NOT NULL,
+	longitude DECIMAL(9,6) NOT NULL,
+	description VARCHAR(2000),
+	category_id UUID,
+	CONSTRAINT pk_t_geolocalisations_id PRIMARY KEY (id),
+	CONSTRAINT uq_t_geolocalisations_name_latitude_longitude UNIQUE (name, latitude, longitude),
+	CONSTRAINT fk_t_geolocalisations_t_categories_id FOREIGN KEY (category_id) REFERENCES t_categories(id_category)  
 );
 
-CREATE TABLE t_spots (
-	id_spot INT GENERATED ALWAYS AS IDENTITY,
-	spot_name VARCHAR(200) NOT NULL,
-	spot_lat DECIMAL(9,6) NOT NULL,
-	spot_lng DECIMAL(9,6) NOT NULL,
-	spot_desc VARCHAR(2000),
-	spot_img VARCHAR(41),
-	spot_category_id INT,
-	CONSTRAINT t_spots_PK PRIMARY KEY (id_spot),
-	CONSTRAINT t_spots_UK UNIQUE (spot_name, spot_lat, spot_lng),
-	CONSTRAINT t_spots_categories_FK FOREIGN KEY (spot_category_id) REFERENCES t_categories(id_category) 
+CREATE TABLE t_categories (
+   id DEFAULT gen_random_uuid() NOT NULL,
+   name VARCHAR(100) NOT NULL,
+   CONSTRAINT pk_t_categories_id PRIMARY KEY (id),
+   CONSTRAINT uq_t_categories_name UNIQUE (category_name)
 );
 ```
 
