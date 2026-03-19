@@ -163,6 +163,8 @@ CREATE TABLE t_categories (
 
 
 ```sql
+-- Extension pour gen_random_uuid()
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 -- Table t_civilities (référence pour t_contacts)
 CREATE TABLE IF NOT EXISTS t_civilities (
     id UUID DEFAULT gen_random_uuid() NOT NULL,
@@ -209,7 +211,7 @@ CREATE INDEX IF NOT EXISTS idx_t_contacts_function_contact ON t_contacts (functi
 CREATE TABLE IF NOT EXISTS t_customers (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     name VARCHAR(100) NOT NULL, 
-    type VARCHAR(50), 
+    customer_type VARCHAR(50), 
     created_at TIMESTAMPTZ NOT NULL, 
     status VARCHAR(20) CHECK (status IN ('active', 'inactive')), 
     acquisition_cost DECIMAL(10, 2), 
@@ -280,7 +282,7 @@ CREATE TABLE IF NOT EXISTS t_inventories (
 -- Table t_documents (Document général)
 CREATE TABLE IF NOT EXISTS t_documents (
     id UUID DEFAULT gen_random_uuid() NOT NULL,
-    type VARCHAR(50) CHECK (type IN ('Quotation', 'Order', 'Invoice', 'Delivery_Note', 'Credit_Note')), 
+    document_type VARCHAR(50) CHECK (document_type IN ('Quotation', 'Order', 'Invoice', 'Delivery_Note', 'Credit_Note')), 
     customer_id UUID, 
     status VARCHAR(20) CHECK (status IN ('draft', 'approved', 'in progress', 'completed', 'cancelled')), 
     reference_id UUID, 
@@ -297,7 +299,7 @@ CREATE TABLE IF NOT EXISTS t_documents (
 CREATE INDEX IF NOT EXISTS idx_t_documents_customer_id ON t_documents (customer_id);
 CREATE INDEX IF NOT EXISTS idx_t_documents_created_at ON t_documents (created_at);
 CREATE INDEX IF NOT EXISTS idx_t_documents_status ON t_documents (status);
-CREATE INDEX IF NOT EXISTS idx_t_documents_document_type ON t_documents (type);
+CREATE INDEX IF NOT EXISTS idx_t_documents_document_type ON t_documents (document_type);
 
 -- Pour très grandes tables temporelles : BRIN
 CREATE INDEX IF NOT EXISTS brin_t_documents_created_at ON t_documents USING brin (created_at);
@@ -429,7 +431,7 @@ CREATE TABLE IF NOT EXISTS t_accounting_records (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     code VARCHAR(10) NOT NULL, 
     name VARCHAR(100) NOT NULL, 
-    type VARCHAR(20) CHECK (type IN ('asset', 'liability', 'income', 'expense')), 
+    account_type VARCHAR(20) CHECK (account_type IN ('asset', 'liability', 'income', 'expense')), 
     description TEXT,
     CONSTRAINT pk_t_accounting_records_id PRIMARY KEY (id)
 );
@@ -437,7 +439,7 @@ CREATE TABLE IF NOT EXISTS t_accounting_records (
 
 -- Indexes pour t_accounting_records
 CREATE INDEX IF NOT EXISTS idx_t_accounting_records_code ON t_accounting_records (code);
-CREATE INDEX IF NOT EXISTS idx_t_accounting_records_type ON t_accounting_records (type);
+CREATE INDEX IF NOT EXISTS idx_t_accounting_records_account_type ON t_accounting_records (account_type);
 
 -- Table Journal_Entry (Écriture Comptable)
 CREATE TABLE IF NOT EXISTS t_journal_entries (
