@@ -169,7 +169,6 @@ CREATE TABLE IF NOT EXISTS t_contacts (
   phone VARCHAR(20),
   mobile VARCHAR(20),
   email VARCHAR(255),
-
   street_address TEXT,
   address_npai TEXT,
   department VARCHAR(255),
@@ -284,7 +283,7 @@ CREATE TABLE t_document_histories (
 ```sql
 
 -- Table t_payment_methods (Mode de Paiement)
-CREATE TABLE Payment_Method (
+CREATE TABLE t_payment_methods (
     id INT PRIMARY KEY, 
     method_name VARCHAR(50) NOT NULL, 
     description TEXT 
@@ -314,28 +313,28 @@ CREATE TABLE t_credit_notes (
     FOREIGN KEY (document_id) REFERENCES t_documents(id)
 );
 
--- Table Product_Return (Retour de Produit)
-CREATE TABLE Product_Return (
-    return_id INT PRIMARY KEY, 
+-- Table t_product_returns (Retour de Produit)
+CREATE TABLE t_product_returns (
+    id INT PRIMARY KEY, 
     document_id INT, 
     product_version_id INT, 
     return_date DATE NOT NULL, 
     reason VARCHAR(255), 
     quantity INT CHECK (quantity > 0), 
     status VARCHAR(20) CHECK (status IN ('processed', 'pending')), 
-    FOREIGN KEY (document_id) REFERENCES Document(document_id), 
-    FOREIGN KEY (product_version_id) REFERENCES Product_Version(product_version_id)
+    FOREIGN KEY (document_id) REFERENCES t_documents(id), 
+    FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id)
 );
 
--- Table Loss_Record (Pertes)
-CREATE TABLE Loss_Record (
+-- Table t_loss_records (Pertes)
+CREATE TABLE t_loss_records (
     loss_id INT PRIMARY KEY, 
     product_version_id INT, 
     loss_date DATE NOT NULL, 
     quantity INT CHECK (quantity > 0), 
     reason VARCHAR(255), 
     value_loss DECIMAL(10, 2), 
-    FOREIGN KEY (product_version_id) REFERENCES Product_Version(product_version_id)
+    FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id)
 );
 
 ```
@@ -343,8 +342,8 @@ CREATE TABLE Loss_Record (
 
 ```sql
 
--- Table Account (Compte Comptable)
-CREATE TABLE Account (
+-- Table t_accounting_records (Compte Comptable)
+CREATE TABLE t_accounting_records (
     account_id INT PRIMARY KEY, 
     account_code VARCHAR(10) NOT NULL, 
     account_name VARCHAR(100) NOT NULL, 
@@ -353,25 +352,25 @@ CREATE TABLE Account (
 );
 
 -- Table Journal_Entry (Écriture Comptable)
-CREATE TABLE Journal_Entry (
-    entry_id INT PRIMARY KEY, 
+CREATE TABLE t_journal_entries (
+    id INT PRIMARY KEY, 
     document_id INT, 
     entry_date DATE NOT NULL, 
     description TEXT, 
     total_debit DECIMAL(10, 2) NOT NULL, 
     total_credit DECIMAL(10, 2) NOT NULL, 
-    FOREIGN KEY (document_id) REFERENCES Document(document_id)
+    FOREIGN KEY (document_id) REFERENCES t_documents(id)
 );
 
--- Table Journal_Entry_Line (Ligne d'Écriture Comptable)
-CREATE TABLE Journal_Entry_Line (
+-- Table t_journal_entry_lines (Ligne d'Écriture Comptable)
+CREATE TABLE t_journal_entry_lines (
     entry_line_id INT PRIMARY KEY, 
     entry_id INT, 
-    account_id INT, 
+    accounting_record_id INT, 
     debit DECIMAL(10, 2), 
     credit DECIMAL(10, 2), 
     description TEXT, 
-    FOREIGN KEY (entry_id) REFERENCES Journal_Entry(entry_id), 
-    FOREIGN KEY (account_id) REFERENCES Account(account_id)
+    FOREIGN KEY (entry_id) REFERENCES t_journal_entries(id), 
+    FOREIGN KEY (accounting_record_id) REFERENCES t_accounting_records(id)
 );
 ```
