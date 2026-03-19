@@ -108,8 +108,13 @@ libelle           | Text            | 100                | Oui         | Au comp
 
 ### Script DDL de mise en place de la base de données
 
+```sql
+-- Extension pour gen_random_uuid()
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+```
 
 ```sql
+DROP TABLE IF EXISTS t_civilities;
 DROP TABLE IF EXISTS t_contacts;
 DROP TABLE IF EXISTS t_customers;
 DROP TABLE IF EXISTS t_products;
@@ -153,6 +158,14 @@ CREATE TABLE t_categories (
 
 
 ```sql
+-- Table t_civilities (référence pour t_contacts)
+CREATE TABLE IF NOT EXISTS t_civilities (
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    code VARCHAR(50),
+    label VARCHAR(100)
+    CONSTRAINT pk_t_civilities_id PRIMARY KEY (id)
+);
+
 CREATE TABLE IF NOT EXISTS t_contacts (
   id UUID DEFAULT gen_random_uuid() NOT NULL,
   civility_id BIGINT,
