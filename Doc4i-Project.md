@@ -162,7 +162,7 @@ CREATE TABLE t_categories (
 CREATE TABLE IF NOT EXISTS t_civilities (
     id UUID DEFAULT gen_random_uuid() NOT NULL,
     code VARCHAR(50),
-    label VARCHAR(100)
+    label VARCHAR(100),
     CONSTRAINT pk_t_civilities_id PRIMARY KEY (id)
 );
 
