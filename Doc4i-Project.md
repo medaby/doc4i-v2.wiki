@@ -97,7 +97,8 @@ Attribut          | Type            | Longueur/Précision | Obligatoire | Exempl
 ----------------- | --------------- | ------------------ | ----------- | -------
 id                | Text            | 100                | Oui         |  
 libelle           | Text            | 100                | Oui         | Au comptant, Net, Net le, Fin de mois, Fin de mois le,...
-
+### Modèle Conceptuel des Données (MCD)
+<img width="1123" alt="Capture d’écran 2024-07-26 à 16 19 39" src="https://github.com/user-attachments/assets/71dc8610-3452-45d4-9078-202c3dc972c3">
 ### Modèle Logique des Données Relationnel (MLD-R)
 
 ### Modèle Physique des Données Relationnel (MPD-R)
