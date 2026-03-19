@@ -256,7 +256,7 @@ CREATE TABLE IF NOT EXISTS t_product_versions (
 -- Index GIN possible si on filtre fréquemment sur attributes
 CREATE INDEX IF NOT EXISTS idx_t_product_versions_product_id ON t_product_versions (product_id);
 CREATE INDEX IF NOT EXISTS gin_t_product_versions_attributes ON t_product_versions USING gin (attributes);
-CREATE INDEX IF NOT EXISTS idx_t_product_versions_version_number ON t_product_versions (product_id, version_number);
+CREATE INDEX IF NOT EXISTS idx_t_product_versions_version_number_product_id ON t_product_versions (product_id, version_number);
 
 -- Table t_inventories (Inventaire)
 CREATE TABLE IF NOT EXISTS t_inventories (
