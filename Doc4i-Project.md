@@ -153,9 +153,7 @@ CREATE TABLE t_spots (
 	spot_category_id INT,
 	CONSTRAINT t_spots_PK PRIMARY KEY (id_spot),
 	CONSTRAINT t_spots_UK UNIQUE (spot_name, spot_lat, spot_lng),
-	CONSTRAINT t_spots_categories_FK 
-		FOREIGN KEY (spot_category_id) 
-		REFERENCES t_categories(id_category) 
+	CONSTRAINT t_spots_categories_FK FOREIGN KEY (spot_category_id) REFERENCES t_categories(id_category) 
 );
 ```
 
@@ -180,7 +178,7 @@ CREATE TABLE IF NOT EXISTS t_contacts (
   website VARCHAR(255),
   function_contact VARCHAR(50) DEFAULT 'ASSISTANT',
 
-  CONSTRAINT t_contact_pkey PRIMARY KEY (id)
+  CONSTRAINT pk_contact_id PRIMARY KEY (id)
   CONSTRAINT fk_contacts_civilities FOREIGN KEY (civility_id) REFERENCES t_civilities(id)
 );
 
@@ -205,7 +203,7 @@ CREATE TABLE t_customers (
 ```sql
 -- Table t_products (Produit)
 CREATE TABLE t_products (
-    id UUID DEFAULT gen_random_uuid() NOT NULL,, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL, 
     name VARCHAR(100) NOT NULL, 
     category VARCHAR(50), 
     status VARCHAR(20) CHECK (status IN ('active', 'out of stock', 'discontinued'))
@@ -213,8 +211,8 @@ CREATE TABLE t_products (
 
 -- Table t_products_version (Version de Produit)
 CREATE TABLE t_product_versions (
-    id UUID DEFAULT gen_random_uuid() NOT NULL,, 
-    product_id INT, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL, 
+    product_id UUID, 
     version_number INT, 
     price DECIMAL(10, 2) NOT NULL, 
     cost DECIMAL(10, 2), 
@@ -225,7 +223,7 @@ CREATE TABLE t_product_versions (
 
 -- Table t_inventories (Inventaire)
 CREATE TABLE t_inventories (
-    product_id UUID DEFAULT gen_random_uuid() NOT NULL,, 
+    product_id UUID DEFAULT gen_random_uuid() NOT NULL,
     quantity INT CHECK (quantity >= 0), 
     restock_date DATE, 
     stock_threshold INT CHECK (stock_threshold >= 0), 
@@ -242,11 +240,11 @@ CREATE TABLE t_inventories (
 
 -- Table t_documents (Document général)
 CREATE TABLE t_documents (
-    id UUID DEFAULT gen_random_uuid() NOT NULL,, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
     type VARCHAR(50) CHECK (document_type IN ('Quotation', 'Order', 'Invoice', 'Delivery_Note', 'Credit_Note')), 
-    customer_id INT, 
+    customer_id UUID, 
     status VARCHAR(20) CHECK (status IN ('draft', 'approved', 'in progress', 'completed', 'cancelled')), 
-    reference_id INT, 
+    reference_id UUID, 
     creation_date DATE NOT NULL, 
     total_amount DECIMAL(10, 2), 
     amount_due DECIMAL(10, 2), 
@@ -269,7 +267,7 @@ CREATE TABLE t_document_lines (
 
 -- Table t_document_histories (Historique des Documents)
 CREATE TABLE t_document_histories (
-    history_id UUID DEFAULT gen_random_uuid() NOT NULL,
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
     document_id UUID, 
     action VARCHAR(50), 
     details JSON, 
@@ -284,28 +282,28 @@ CREATE TABLE t_document_histories (
 
 -- Table t_payment_methods (Mode de Paiement)
 CREATE TABLE t_payment_methods (
-    id INT PRIMARY KEY, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL, 
     method_name VARCHAR(50) NOT NULL, 
     description TEXT 
 );
 
 -- Table t_payments (Paiement)
 CREATE TABLE t_payments (
-    id INT PRIMARY KEY, 
-    document_id INT, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL, 
+    document_id UUID, 
     amount_paid DECIMAL(10, 2) NOT NULL, 
     payment_date DATE, 
     due_date DATE, 
     payment_status VARCHAR(20) CHECK (payment_status IN ('paid', 'unpaid', 'overdue')), 
-    payment_method_id INT, 
+    payment_method_id UUID, 
     FOREIGN KEY (document_id) REFERENCES t_documents(id), 
     FOREIGN KEY (payment_method_id) REFERENCES t_payment_methods(id)
 );
 
 -- Table Credit_Note (Avoir)
 CREATE TABLE t_credit_notes (
-    id INT PRIMARY KEY, 
-    document_id INT, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL, 
+    document_id UUID, 
     issue_date DATE NOT NULL, 
     amount DECIMAL(10, 2) NOT NULL, 
     reason VARCHAR(255), 
@@ -315,9 +313,9 @@ CREATE TABLE t_credit_notes (
 
 -- Table t_product_returns (Retour de Produit)
 CREATE TABLE t_product_returns (
-    id INT PRIMARY KEY, 
-    document_id INT, 
-    product_version_id INT, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL, 
+    document_id UUID, 
+    product_version_id UUID, 
     return_date DATE NOT NULL, 
     reason VARCHAR(255), 
     quantity INT CHECK (quantity > 0), 
@@ -328,8 +326,8 @@ CREATE TABLE t_product_returns (
 
 -- Table t_loss_records (Pertes)
 CREATE TABLE t_loss_records (
-    loss_id INT PRIMARY KEY, 
-    product_version_id INT, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL, 
+    product_version_id UUID, 
     loss_date DATE NOT NULL, 
     quantity INT CHECK (quantity > 0), 
     reason VARCHAR(255), 
@@ -344,17 +342,17 @@ CREATE TABLE t_loss_records (
 
 -- Table t_accounting_records (Compte Comptable)
 CREATE TABLE t_accounting_records (
-    account_id INT PRIMARY KEY, 
-    account_code VARCHAR(10) NOT NULL, 
-    account_name VARCHAR(100) NOT NULL, 
-    account_type VARCHAR(20) CHECK (account_type IN ('asset', 'liability', 'income', 'expense')), 
+    id UUID DEFAULT gen_random_uuid() NOT NULL, 
+    code VARCHAR(10) NOT NULL, 
+    name VARCHAR(100) NOT NULL, 
+    type VARCHAR(20) CHECK (account_type IN ('asset', 'liability', 'income', 'expense')), 
     description TEXT 
 );
 
 -- Table Journal_Entry (Écriture Comptable)
 CREATE TABLE t_journal_entries (
-    id INT PRIMARY KEY, 
-    document_id INT, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL, 
+    document_id UUID, 
     entry_date DATE NOT NULL, 
     description TEXT, 
     total_debit DECIMAL(10, 2) NOT NULL, 
@@ -364,9 +362,9 @@ CREATE TABLE t_journal_entries (
 
 -- Table t_journal_entry_lines (Ligne d'Écriture Comptable)
 CREATE TABLE t_journal_entry_lines (
-    entry_line_id INT PRIMARY KEY, 
-    entry_id INT, 
-    accounting_record_id INT, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL, 
+    entry_id UUID, 
+    accounting_record_id UUID, 
     debit DECIMAL(10, 2), 
     credit DECIMAL(10, 2), 
     description TEXT, 
