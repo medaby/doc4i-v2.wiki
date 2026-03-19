@@ -178,8 +178,8 @@ CREATE TABLE IF NOT EXISTS t_contacts (
   website VARCHAR(255),
   function_contact VARCHAR(50) DEFAULT 'ASSISTANT',
 
-  CONSTRAINT pk_contact_id PRIMARY KEY (id)
-  CONSTRAINT fk_contacts_civilities FOREIGN KEY (civility_id) REFERENCES t_civilities(id)
+  CONSTRAINT pk_t_contacts_id PRIMARY KEY (id)
+  CONSTRAINT fk_t_contacts_t_civilities FOREIGN KEY (civility_id) REFERENCES t_civilities(id)
 );
 
 
@@ -195,7 +195,7 @@ CREATE TABLE t_customers (
     retention_rate DECIMAL(5, 2), 
     satisfaction_rating DECIMAL(5, 2), 
     acquisition_channel VARCHAR(50),
-    CONSTRAINT pk_customer_id PRIMARY KEY (id)
+    CONSTRAINT pk_t_customers_id PRIMARY KEY (id)
 );
 
 ```
@@ -208,7 +208,7 @@ CREATE TABLE t_products (
     name VARCHAR(100) NOT NULL, 
     category VARCHAR(50), 
     status VARCHAR(20) CHECK (status IN ('active', 'out of stock', 'discontinued')),
-    CONSTRAINT pk_product_id PRIMARY KEY (id)
+    CONSTRAINT pk_t_products_id PRIMARY KEY (id)
 );
 
 -- Table t_products_version (Version de Produit)
@@ -220,8 +220,8 @@ CREATE TABLE t_product_versions (
     cost DECIMAL(10, 2), 
     attributes JSON, 
     creation_date DATE NOT NULL, 
-    CONSTRAINT pk_product_version_id PRIMARY KEY (id),
-    FOREIGN KEY (product_id) REFERENCES t_products(id)
+    CONSTRAINT pk_t_product_versions_id PRIMARY KEY (id),
+    CONSTRAINT fk_t_product_versions_t_products_id FOREIGN KEY (product_id) REFERENCES t_products(id)
 );
 
 -- Table t_inventories (Inventaire)
@@ -234,7 +234,7 @@ CREATE TABLE t_inventories (
     expiration_date DATE, 
     status VARCHAR(20) CHECK (status IN ('in stock', 'out of stock', 'restocking')), 
     CONSTRAINT pk_inventory_id PRIMARY KEY (product_id),
-    FOREIGN KEY (product_id) REFERENCES t_products(id)
+    CONSTRAINT fk_product_id FOREIGN KEY (product_id) REFERENCES t_products(id)
 );
 
 ```
@@ -253,9 +253,9 @@ CREATE TABLE t_documents (
     total_amount DECIMAL(10, 2), 
     amount_due DECIMAL(10, 2), 
     is_accounted BOOLEAN DEFAULT FALSE, 
-    CONSTRAINT pk_document_id PRIMARY KEY (id),
-    CONSTRAINT fk_document_reference_id FOREIGN KEY (reference_id) REFERENCES t_documents(id), 
-    CONSTRAINT fk_customer_id FOREIGN KEY (customer_id) REFERENCES t_customers(id)
+    CONSTRAINT pk_t_documents_id PRIMARY KEY (id),
+    CONSTRAINT fk_t_documents_reference_id FOREIGN KEY (reference_id) REFERENCES t_documents(id), 
+    CONSTRAINT fk_t_documents_t_customers_id FOREIGN KEY (customer_id) REFERENCES t_customers(id)
 );
 
 -- Table t_document_lines (Lignes de Document)
@@ -266,9 +266,9 @@ CREATE TABLE t_document_lines (
     quantity INT CHECK (quantity > 0), 
     price DECIMAL(10, 2), 
     status VARCHAR(20) CHECK (status IN ('active', 'returned', 'cancelled')), 
-    CONSTRAINT pk_document_line_id PRIMARY KEY (id),
-    CONSTRAINT fk_document_id FOREIGN KEY (document_id) REFERENCES t_documents(id), 
-    CONSTRAINT fk_product_version_id FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id)
+    CONSTRAINT pk_t_document_lines_id PRIMARY KEY (id),
+    CONSTRAINT fk_t_document_lines_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id), 
+    CONSTRAINT fk_t_document_lines_t_product_versions_id FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id)
 );
 
 -- Table t_document_histories (Historique des Documents)
@@ -278,8 +278,8 @@ CREATE TABLE t_document_histories (
     action VARCHAR(50), 
     details JSON, 
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP, 
-    CONSTRAINT pk_document_history_id PRIMARY KEY (id),
-    FOREIGN KEY (document_id) REFERENCES t_documents(id)
+    CONSTRAINT pk_t_document_histories_id PRIMARY KEY (id),
+    CONSTRAINT fk_t_document_histories_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id)
 );
 
 ```
@@ -291,7 +291,8 @@ CREATE TABLE t_document_histories (
 CREATE TABLE t_payment_methods (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     method_name VARCHAR(50) NOT NULL, 
-    description TEXT 
+    description TEXT,
+    CONSTRAINT pk_t_payment_methods_id PRIMARY KEY (id),
 );
 
 -- Table t_payments (Paiement)
@@ -303,8 +304,9 @@ CREATE TABLE t_payments (
     due_date DATE, 
     payment_status VARCHAR(20) CHECK (payment_status IN ('paid', 'unpaid', 'overdue')), 
     payment_method_id UUID, 
-    FOREIGN KEY (document_id) REFERENCES t_documents(id), 
-    FOREIGN KEY (payment_method_id) REFERENCES t_payment_methods(id)
+    CONSTRAINT pk_t_payments_id PRIMARY KEY (id),
+    CONSTRAINT fk_t_payments_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id), 
+    CONSTRAINT fk_t_payments_t_payment_methods_id FOREIGN KEY (payment_method_id) REFERENCES t_payment_methods(id)
 );
 
 -- Table Credit_Note (Avoir)
@@ -314,8 +316,9 @@ CREATE TABLE t_credit_notes (
     issue_date DATE NOT NULL, 
     amount DECIMAL(10, 2) NOT NULL, 
     reason VARCHAR(255), 
-    status VARCHAR(20) CHECK (status IN ('active', 'used', 'cancelled')), 
-    FOREIGN KEY (document_id) REFERENCES t_documents(id)
+    status VARCHAR(20) CHECK (status IN ('active', 'used', 'cancelled')),
+    CONSTRAINT pk_t_credit_notes_id PRIMARY KEY (id),
+    CONSTRAINT fk_t_credit_notes_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id)
 );
 
 -- Table t_product_returns (Retour de Produit)
@@ -327,8 +330,9 @@ CREATE TABLE t_product_returns (
     reason VARCHAR(255), 
     quantity INT CHECK (quantity > 0), 
     status VARCHAR(20) CHECK (status IN ('processed', 'pending')), 
-    FOREIGN KEY (document_id) REFERENCES t_documents(id), 
-    FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id)
+    CONSTRAINT pk_t_product_returns_id PRIMARY KEY (id),
+    CONSTRAINT fk_t_product_returns_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id), 
+    CONSTRAINT fk_t_product_returns_t_product_versions_id FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id)
 );
 
 -- Table t_loss_records (Pertes)
@@ -339,7 +343,8 @@ CREATE TABLE t_loss_records (
     quantity INT CHECK (quantity > 0), 
     reason VARCHAR(255), 
     value_loss DECIMAL(10, 2), 
-    FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id)
+    CONSTRAINT pk_t_loss_records_id PRIMARY KEY (id),
+    CONSTRAINT fk_t_loss_records_t_product_versions_id FOREIGN KEY (product_version_id) REFERENCES t_product_versions(id)
 );
 
 ```
@@ -353,7 +358,8 @@ CREATE TABLE t_accounting_records (
     code VARCHAR(10) NOT NULL, 
     name VARCHAR(100) NOT NULL, 
     type VARCHAR(20) CHECK (account_type IN ('asset', 'liability', 'income', 'expense')), 
-    description TEXT 
+    description TEXT,
+    CONSTRAINT pk_t_accounting_records_id PRIMARY KEY (id), 
 );
 
 -- Table Journal_Entry (Écriture Comptable)
@@ -364,7 +370,8 @@ CREATE TABLE t_journal_entries (
     description TEXT, 
     total_debit DECIMAL(10, 2) NOT NULL, 
     total_credit DECIMAL(10, 2) NOT NULL, 
-    FOREIGN KEY (document_id) REFERENCES t_documents(id)
+    CONSTRAINT t_journal_entries PRIMARY KEY (id), 
+    CONSTRAINT t_journal_entries_t_documents FOREIGN KEY (document_id) REFERENCES t_documents(id)
 );
 
 -- Table t_journal_entry_lines (Ligne d'Écriture Comptable)
@@ -375,7 +382,8 @@ CREATE TABLE t_journal_entry_lines (
     debit DECIMAL(10, 2), 
     credit DECIMAL(10, 2), 
     description TEXT, 
-    FOREIGN KEY (entry_id) REFERENCES t_journal_entries(id), 
-    FOREIGN KEY (accounting_record_id) REFERENCES t_accounting_records(id)
+    CONSTRAINT pk_t_journal_entry_lines_id PRIMARY KEY (id)
+    CONSTRAINT fk_t_journal_entry_lines_t_journal_entries_id FOREIGN KEY (entry_id) REFERENCES t_journal_entries(id), 
+    CONSTRAINT fk_t_journal_entry_lines_t_accounting_records_id FOREIGN KEY (accounting_record_id) REFERENCES t_accounting_records(id)
 );
 ```
