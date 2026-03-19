@@ -161,10 +161,34 @@ CREATE TABLE t_spots (
 
 
 ```sql
+CREATE TABLE IF NOT EXISTS t_contacts (
+  id UUID DEFAULT gen_random_uuid() NOT NULL,
+  civility_id BIGINT,
+  givenname VARCHAR(255), -- firstName, forename
+  surname VARCHAR(255),  -- lastname,  familyname, 
+  phone VARCHAR(20),
+  mobile VARCHAR(20),
+  email VARCHAR(255),
 
--- Table Customer (Client)
+  street_address TEXT,
+  address_npai TEXT,
+  department VARCHAR(255),
+  city VARCHAR(255),
+  state VARCHAR(255),
+  zip_code VARCHAR(5),
+  country_iso_code VARCHAR(10),
+  country VARCHAR(250) NOT NULL,
+  website VARCHAR(255),
+  function_contact VARCHAR(50) DEFAULT 'ASSISTANT',
+
+  CONSTRAINT t_contact_pkey PRIMARY KEY (id)
+  CONSTRAINT fk_contacts_civilities FOREIGN KEY (civility_id) REFERENCES t_civilities(id)
+);
+
+
+-- Table t_customers (Client)
 CREATE TABLE t_customers (
-    id INT PRIMARY KEY, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL, 
     name VARCHAR(100) NOT NULL, 
     type VARCHAR(50), 
     creation_date DATE NOT NULL, 
@@ -182,7 +206,7 @@ CREATE TABLE t_customers (
 ```sql
 -- Table t_products (Produit)
 CREATE TABLE t_products (
-    id INT PRIMARY KEY, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL,, 
     name VARCHAR(100) NOT NULL, 
     category VARCHAR(50), 
     status VARCHAR(20) CHECK (status IN ('active', 'out of stock', 'discontinued'))
@@ -190,7 +214,7 @@ CREATE TABLE t_products (
 
 -- Table t_products_version (Version de Produit)
 CREATE TABLE t_product_versions (
-    id INT PRIMARY KEY, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL,, 
     product_id INT, 
     version_number INT, 
     price DECIMAL(10, 2) NOT NULL, 
@@ -202,7 +226,7 @@ CREATE TABLE t_product_versions (
 
 -- Table t_inventories (Inventaire)
 CREATE TABLE t_inventories (
-    product_id INT PRIMARY KEY, 
+    product_id UUID DEFAULT gen_random_uuid() NOT NULL,, 
     quantity INT CHECK (quantity >= 0), 
     restock_date DATE, 
     stock_threshold INT CHECK (stock_threshold >= 0), 
@@ -217,9 +241,9 @@ CREATE TABLE t_inventories (
 
 ```sql
 
--- Table Document (Document général)
+-- Table t_documents (Document général)
 CREATE TABLE t_documents (
-    id INT PRIMARY KEY, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL,, 
     type VARCHAR(50) CHECK (document_type IN ('Quotation', 'Order', 'Invoice', 'Delivery_Note', 'Credit_Note')), 
     customer_id INT, 
     status VARCHAR(20) CHECK (status IN ('draft', 'approved', 'in progress', 'completed', 'cancelled')), 
@@ -234,9 +258,9 @@ CREATE TABLE t_documents (
 
 -- Table t_document_lines (Lignes de Document)
 CREATE TABLE t_document_lines (
-    id INT PRIMARY KEY, 
-    document_id INT, 
-    product_version_id INT, 
+    id UUID DEFAULT gen_random_uuid() NOT NULL,
+    document_id UUID, 
+    product_version_id UUID, 
     quantity INT CHECK (quantity > 0), 
     price DECIMAL(10, 2), 
     status VARCHAR(20) CHECK (status IN ('active', 'returned', 'cancelled')), 
@@ -246,8 +270,8 @@ CREATE TABLE t_document_lines (
 
 -- Table t_document_histories (Historique des Documents)
 CREATE TABLE t_document_histories (
-    history_id INT PRIMARY KEY, 
-    document_id INT, 
+    history_id UUID DEFAULT gen_random_uuid() NOT NULL,
+    document_id UUID, 
     action VARCHAR(50), 
     details JSON, 
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP, 
