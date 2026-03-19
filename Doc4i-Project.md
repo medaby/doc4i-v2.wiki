@@ -229,11 +229,14 @@ CREATE TABLE IF NOT EXISTS t_product_versions (
     version_number INT, 
     price DECIMAL(10, 2) NOT NULL, 
     cost DECIMAL(10, 2), 
-    attributes JSON, 
-    creation_date DATE NOT NULL, 
+    attributes JSONB, 
+    created_at TIMESTAMPTZ DEFAULT now(),
     CONSTRAINT pk_t_product_versions_id PRIMARY KEY (id),
     CONSTRAINT fk_t_product_versions_t_products_id FOREIGN KEY (product_id) REFERENCES t_products(id)
 );
+
+-- Index GIN possible si on filtre fréquemment sur attributes
+CREATE INDEX IF NOT EXISTS gin_t_product_versions_attributes ON t_product_versions USING gin (attributes);
 
 -- Table t_inventories (Inventaire)
 CREATE TABLE IF NOT EXISTS t_inventories (
@@ -287,11 +290,13 @@ CREATE TABLE IF NOT EXISTS t_document_histories (
     id UUID DEFAULT gen_random_uuid() NOT NULL,
     document_id UUID, 
     action VARCHAR(50), 
-    details JSON, 
-    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP, 
+    details JSONB, 
+    created_at TIMESTAMPTZ DEFAULT now(), 
     CONSTRAINT pk_t_document_histories_id PRIMARY KEY (id),
     CONSTRAINT fk_t_document_histories_t_documents_id FOREIGN KEY (document_id) REFERENCES t_documents(id)
 );
+
+CREATE INDEX IF NOT EXISTS idx_t_document_histories_created_at ON t_document_histories (created_at);
 
 ```
 
@@ -303,7 +308,7 @@ CREATE TABLE IF NOT EXISTS t_payment_methods (
     id UUID DEFAULT gen_random_uuid() NOT NULL, 
     method_name VARCHAR(50) NOT NULL, 
     description TEXT,
-    CONSTRAINT pk_t_payment_methods_id PRIMARY KEY (id),
+    CONSTRAINT pk_t_payment_methods_id PRIMARY KEY (id)
 );
 
 -- Table t_payments (Paiement)
@@ -372,6 +377,8 @@ CREATE TABLE IF NOT EXISTS t_accounting_records (
     description TEXT,
     CONSTRAINT pk_t_accounting_records_id PRIMARY KEY (id), 
 );
+
+CREATE INDEX IF NOT EXISTS idx_t_accounting_records_code ON t_accounting_records (code);
 
 -- Table Journal_Entry (Écriture Comptable)
 CREATE TABLE IF NOT EXISTS t_journal_entries (
